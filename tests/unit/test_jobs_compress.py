@@ -9,7 +9,7 @@ import pytest
 
 from stormfuse.ffmpeg.encoders import EncoderChoice
 from stormfuse.ffmpeg.probe import AudioStream, FileProbe, VideoStream
-from stormfuse.ffmpeg.runner import RunResult
+from stormfuse.ffmpeg.runner import ProgressEvent, RunResult
 from stormfuse.jobs.compress import CompressJob
 
 
@@ -43,7 +43,7 @@ def test_two_pass_x264_uses_private_temp_dir_and_cleans_pass_logs(
     job = _job(tmp_path)
     passlog_paths: list[Path] = []
 
-    def fake_run_ffmpeg(*args: object, **_kwargs: object) -> RunResult:
+    def fake_run_ffmpeg(*args: object, **kwargs: object) -> RunResult:
         ffmpeg_args = args[1]
         assert isinstance(ffmpeg_args, list)
         passlog = Path(str(ffmpeg_args[ffmpeg_args.index("-passlogfile") + 1]))
@@ -53,6 +53,9 @@ def test_two_pass_x264_uses_private_temp_dir_and_cleans_pass_logs(
         passlog_paths.append(passlog)
         Path(f"{passlog}.log").write_text("pass log", encoding="utf-8")
         Path(f"{passlog}.log.mbtree").write_text("mbtree", encoding="utf-8")
+        on_progress = kwargs["on_progress"]
+        assert callable(on_progress)
+        on_progress(ProgressEvent(out_time_sec=30.0))
         return RunResult(argv=[], exit_code=0, duration_sec=0.01, stderr_tail="")
 
     monkeypatch.setattr("stormfuse.jobs.compress.run_ffmpeg", fake_run_ffmpeg)

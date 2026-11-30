@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import pytest
 from pytestqt.qtbot import QtBot
@@ -104,6 +105,28 @@ def test_stream_copy_cleans_concat_list_when_ffmpeg_raises(
 
     assert len(concat_list_paths) == 1
     assert not concat_list_paths[0].exists()
+
+
+def test_concat_list_creation_cleans_file_when_writing_raises(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class UnprintablePath:
+        def __str__(self) -> str:
+            raise RuntimeError("simulated concat-list write failure")
+
+    job = CombineJob(
+        ffmpeg_exe=tmp_path / "ffmpeg.exe",
+        ffprobe_exe=tmp_path / "ffprobe.exe",
+        inputs=[],
+        output=tmp_path / "combined.mkv",
+        encoder=EncoderChoice.LIBX264,
+    )
+    monkeypatch.setattr("stormfuse.jobs.combine.tempfile.tempdir", str(tmp_path))
+
+    with pytest.raises(RuntimeError, match="simulated concat-list write failure"):
+        job._write_concat_list([cast(Path, UnprintablePath())])
+
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_mixed_mp4_and_mkv_uses_v2_normalize_all_behavior(

@@ -254,12 +254,25 @@ class CombineJob(Job):
         return on_progress
 
     def _write_concat_list(self, paths: list[Path]) -> Path:
-        tmp = Path(tempfile.mktemp(prefix="stormfuse_concat_", suffix=".txt"))
-        with tmp.open("w", encoding="utf-8") as f:
-            for p in paths:
-                escaped = str(p).replace("'", "'\\''")
-                f.write(f"file '{escaped}'\n")
-        return tmp
+        tmp_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                prefix="stormfuse_concat_",
+                suffix=".txt",
+                delete=False,
+            ) as tmp:
+                tmp_path = Path(tmp.name)
+                for path in paths:
+                    escaped = str(path).replace("'", "'\\''")
+                    tmp.write(f"file '{escaped}'\n")
+        except BaseException:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+            raise
+        assert tmp_path is not None
+        return tmp_path
 
     def _check_result(self, result: RunResult, phase: str) -> None:
         if not result.succeeded and not self.is_cancelled:

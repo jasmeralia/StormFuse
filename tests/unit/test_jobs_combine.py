@@ -51,16 +51,59 @@ def test_stream_copy_progress_uses_concat_fraction(
     job.progress.connect(lambda pct, phase: progress_events.append((pct, phase)))
 
     def fake_run_ffmpeg(*args: object, **kwargs: object) -> RunResult:
+        ffmpeg_args = args[1]
+        assert isinstance(ffmpeg_args, list)
+        list_path = Path(str(ffmpeg_args[ffmpeg_args.index("-i") + 1]))
+        assert list_path.is_file()
+        assert list_path.read_text(encoding="utf-8") == (
+            f"file '{probes[0].path}'\nfile '{probes[1].path}'\n"
+        )
+        assert list_path.name.startswith("stormfuse_concat_")
+        assert list_path.suffix == ".txt"
+        concat_list_paths.append(list_path)
         on_progress = kwargs["on_progress"]
         assert callable(on_progress)
         on_progress(ProgressEvent(out_time_sec=20.0))
         return RunResult(argv=[], exit_code=0, duration_sec=0.01, stderr_tail="")
 
+    concat_list_paths: list[Path] = []
     monkeypatch.setattr("stormfuse.jobs.combine.run_ffmpeg", fake_run_ffmpeg)
 
     job._run_stream_copy(probes)
 
     assert progress_events == [(0.5, "Stream-copy concat…")]
+    assert len(concat_list_paths) == 1
+    assert not concat_list_paths[0].exists()
+
+
+def test_stream_copy_cleans_concat_list_when_ffmpeg_raises(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe = _probe(tmp_path / "input.mkv")
+    job = CombineJob(
+        ffmpeg_exe=tmp_path / "ffmpeg.exe",
+        ffprobe_exe=tmp_path / "ffprobe.exe",
+        inputs=[probe.path],
+        output=tmp_path / "combined.mkv",
+        encoder=EncoderChoice.LIBX264,
+    )
+    concat_list_paths: list[Path] = []
+
+    def fake_run_ffmpeg(*args: object, **_kwargs: object) -> RunResult:
+        ffmpeg_args = args[1]
+        assert isinstance(ffmpeg_args, list)
+        list_path = Path(str(ffmpeg_args[ffmpeg_args.index("-i") + 1]))
+        assert list_path.is_file()
+        concat_list_paths.append(list_path)
+        raise OSError("simulated ffmpeg launch failure")
+
+    monkeypatch.setattr("stormfuse.jobs.combine.run_ffmpeg", fake_run_ffmpeg)
+
+    with pytest.raises(OSError, match="simulated ffmpeg launch failure"):
+        job._run_stream_copy([probe])
+
+    assert len(concat_list_paths) == 1
+    assert not concat_list_paths[0].exists()
 
 
 def test_mixed_mp4_and_mkv_uses_v2_normalize_all_behavior(

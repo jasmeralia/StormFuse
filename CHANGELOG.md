@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Replaced insecure temporary-name allocation for concat lists and libx264
+  two-pass logs with securely created temporary files/directories and reliable
+  cleanup on success, failure, and cancellation.
+
+## [v1.0.71] - 2026-11-23
+
 ### Changed
 
 #### Appearance (§6.5)

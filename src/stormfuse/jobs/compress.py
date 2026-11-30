@@ -102,9 +102,8 @@ class CompressJob(Job):
         self._handle_result(result, "encode")
 
     def _run_two_pass_x264(self, fp: FileProbe, bitrate_k: int) -> None:
-        passlog = tempfile.mktemp(prefix="stormfuse_2pass_")
-
-        try:
+        with tempfile.TemporaryDirectory(prefix="stormfuse_2pass_") as tmp_dir:
+            passlog = str(Path(tmp_dir) / "ffmpeg2pass")
             # Pass 1
             pass1_args = [
                 "-i",
@@ -156,12 +155,6 @@ class CompressJob(Job):
                 job_id=self.job_id,
             )
             self._handle_result(result, "pass 2")
-
-        finally:
-            # Clean up pass log files
-            for ext in ("", ".log", ".log.mbtree"):
-                p = Path(passlog + ext)
-                p.unlink(missing_ok=True)
 
     def _handle_result(self, result: RunResult, phase: str) -> None:
         if self.is_cancelled:

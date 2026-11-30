@@ -176,6 +176,8 @@ If any field mismatches, or if otherwise matching inputs mix MKV with MP4, the
 - Intermediates are stream-copy concatenated into the final output.
 - Intermediates are **deleted on success**, **retained on failure** for debugging,
   and their location logged.
+- Concat-list files are created atomically with private temporary names, closed
+  before ffmpeg reads them, and deleted after ffmpeg exits or is cancelled.
 
 The decision and the reasoning behind it (which field mismatched on which file)
 are always written to the log as a single structured event before the ffmpeg
@@ -253,7 +255,10 @@ Every job exposes a Cancel button while running. The cancel sequence:
 4. After the process exits, the job deletes:
    - The final output file (if any was created)
    - Any normalize-intermediate temp dir
-   - Any 2-pass logfiles (`ffmpeg2pass-*.log`, `*.log.mbtree`)
+   - The private temp dir containing any 2-pass logfiles
+
+The libx264 2-pass log base path is placed inside a securely created private
+temporary directory. The directory is removed on success, failure, or cancellation.
 
 The cancellation path is logged as a single structured event with the step that
 actually terminated the process, so we can tell "graceful q" from "had to kill" later.

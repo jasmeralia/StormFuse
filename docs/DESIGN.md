@@ -766,6 +766,7 @@ Formatting is handled by **ruff format** (no black). Imports sorted by ruff's `I
 StormFuse/
 ├── .github/
 │   └── workflows/
+│       ├── codeql.yml            # CodeQL analysis for Actions and Python
 │       └── release.yml           # CI, app-version tag sync, Windows installer, GitHub release
 ├── build/
 │   ├── ffmpeg.sha256             # pinned ffmpeg build hashes
@@ -857,6 +858,15 @@ plus any type stubs.
 ---
 
 ## 16. GitHub Actions workflow
+
+### 16.0 `codeql.yml`
+
+- Triggers: pushes and pull requests targeting `master`, plus a weekly schedule.
+- Runs CodeQL analysis for GitHub Actions and Python in separate matrix jobs.
+  The job names (`Analyze (actions)` and `Analyze (python)`) match the required
+  branch-protection checks.
+- Uses read-only repository access plus `security-events: write` to publish
+  analysis results.
 
 ### 16.1 `release.yml`
 

@@ -34,7 +34,7 @@ consult docs/DESIGN.md and update it if scope shifts.
 | `tests/functional/` | Real ffmpeg/subprocess coverage for Windows and native Linux; WSL is opt-in. |
 | `resources/` | Icons, license texts, bundled `ffmpeg/` binaries (gitignored). |
 | `build/installer/` | NSIS script, ffmpeg SHA-256 pin. |
-| `.github/workflows/` | `ci.yml` (lint + unit), `release.yml` (Windows installer). |
+| `.github/workflows/` | `release.yml` (lint + unit, release builds), `codeql.yml` (security analysis). |
 | `Makefile` | Entry point for all dev tasks — see §4. |
 
 Layering rules (enforced by pylint + CI, not just convention):

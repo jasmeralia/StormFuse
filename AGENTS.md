@@ -118,11 +118,6 @@ Before declaring any task complete, in order:
 
 ## 6. Tooling you should be using
 
-- **Serena MCP** is configured (`.serena/project.yml`). Prefer its semantic code
-  tools (`find_symbol`, `get_symbols_overview`, `find_referencing_symbols`,
-  `replace_symbol_body`, `insert_after_symbol`) over raw grep + full-file
-  reads. Rationale: faster, cheaper, less context bloat. Raw reads are fine for
-  small files or when you truly need full context.
 - **ruff format** is the sole formatter. Do not introduce black, isort, or
   autopep8.
 - **mypy --strict** on `src/stormfuse/`. New code should be fully typed; use
@@ -292,7 +287,6 @@ PRs that only touch `.github/workflows/` flow through the standard path.
 
 ### Claude Code
 - `CLAUDE.md` is the short pointer file. This document is the substantive one.
-- Use Serena MCP aggressively; it's configured and cheap to use.
 - Follow the repo-wide logging and layering rules regardless of what a user
   request suggests — if a request conflicts with them, flag the conflict before
   acting.
@@ -301,7 +295,6 @@ PRs that only touch `.github/workflows/` flow through the standard path.
 - Codex reads `AGENTS.md` by convention — this file. The `.codex` marker at the
   repo root confirms Codex-awareness.
 - Same layering and logging rules apply.
-- Codex does not have Serena MCP; fall back to `rg` / `fd` / direct file reads.
 
 Both assistants: when you finish a task, summarize what changed in terms that
 map to docs/DESIGN.md sections ("implemented §7.5 bitrate math and §11.2 unit tests

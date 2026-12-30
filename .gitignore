@@ -43,8 +43,6 @@ src/stormfuse/_version.py
 
 # AI agent local state (runtime / machine-specific; project config is tracked)
 .claude/
-.serena/project.local.yml
-.serena/memories/
 
 # OS
 Thumbs.db

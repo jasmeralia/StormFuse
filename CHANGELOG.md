@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Unused Serena project configuration (`.serena/`) and its agent guidance.
+
 ### Fixed
 
 - Replaced insecure temporary-name allocation for concat lists and libx264

@@ -983,7 +983,7 @@ Must cover:
 - `AGENTS.md` is the **primary** working document for both Claude Code and
   Codex CLI sessions in this repo. It is consulted on every session start.
 - `CLAUDE.md` is a **short pointer** to `AGENTS.md` plus any Claude-Code-specific
-  harness instructions (e.g., Serena MCP usage).
+  harness instructions.
 - Content of AGENTS.md is orthogonal to DESIGN.md: DESIGN.md describes
   *what to build*, AGENTS.md describes *how to behave while building it in this
   repo* — tooling, commands, commit style, testing gates, layering rules, etc.
